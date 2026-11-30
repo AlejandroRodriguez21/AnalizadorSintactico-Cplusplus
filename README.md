@@ -1,8 +1,8 @@
 
-# Analizador de C++ — Actividad 13: Código intermedio para control de flujo
+# Analizador de C++ — Actividad 14: Optimización de código intermedio
 
 **Materia:** Traductores de Lenguajes  
-**Lenguaje de implementación:** Java con JFlex y JavaCUP  
+**Lenguaje de implementación:** Java, JFlex y JavaCUP  
 **Lenguaje analizado:** Subconjunto didáctico de C++ con algunas palabras reservadas en español
 
 ## Integrantes
@@ -13,112 +13,138 @@
 
 ## Objetivo
 
-Extender el código intermedio de tres direcciones (3AC) de la actividad 12 para representar estructuras `si/sino`, `segun`, `mientras`, `para` y `hacer-mientras`, así como definiciones, llamadas y retornos de métodos, clases y creación de objetos.
+Optimizar el código intermedio de tres direcciones (3AC) generado en las actividades anteriores, identificando y eliminando instrucciones inalcanzables, asignaciones innecesarias y cálculos repetidos, procurando conservar el resultado de las operaciones representadas.
 
-Se mantienen las comprobaciones sintácticas y semánticas anteriores.
+## Funcionalidades de la actividad 14
 
-## Componentes principales
+### 1. Identificación de código inalcanzable
+
+Se identifican instrucciones posteriores a saltos incondicionales `goto` o instrucciones `return` que no pueden ejecutarse secuencialmente antes de la siguiente etiqueta o límite estructural.
+
+Las instrucciones alcanzables desde otras etiquetas se conservan.
+
+### 2. Eliminación de variables sin uso
+
+Se identifican asignaciones puras a temporales o variables locales cuyo valor no vuelve a utilizarse en el código intermedio.
+
+No se eliminan instrucciones con efectos observables, como llamadas a métodos, creación de objetos o comprobaciones de división por cero.
+
+### 3. Eliminación de cálculos repetidos
+
+Se identifican expresiones que realizan la misma operación sobre los mismos operandos dentro de un bloque básico.
+
+Cuando el resultado anterior continúa siendo válido, se reutiliza en lugar de calcular nuevamente la expresión.
+
+Ejemplo:
+
+```text
+Original:
+t1 = a + b
+t2 = a + b
+resultado = t2
+
+Optimizado:
+t1 = a + b
+t2 = t1
+resultado = t2
+```
+
+La optimización se limita a bloques básicos y se invalidan resultados cuando cambia uno de sus operandos.
+
+### 4. Eliminación de asignaciones sobrescritas
+
+Cuando una variable recibe un valor que se sobrescribe antes de cualquier lectura, se elimina la asignación anterior.
+
+Ejemplo:
+
+```text
+Original:
+x = 1
+x = 2
+return x
+
+Optimizado:
+x = 2
+return x
+```
+
+### 5. Comparación del código original y optimizado
+
+La consola muestra dos secciones:
+
+- `CODIGO INTERMEDIO ORIGINAL (3AC)`
+- `CODIGO INTERMEDIO OPTIMIZADO`
+
+También presenta un resumen con el total original, el total optimizado, instrucciones eliminadas, operaciones reutilizadas y asignaciones retiradas.
+
+## Archivos principales
 
 | Archivo | Función |
 |---|---|
-| `src/ManejoErrores/CodigoIntermedio.java` | Generación de temporales, etiquetas, saltos, capturas de bloques, llamadas y objetos. |
-| `src/ManejoErrores/cmasmas_lexico.cup` | Gramática y acciones para construir el flujo de control. |
-| `src/ManejoErrores/TablaSimbolos.java` | Tipos, ámbitos, firmas, visibilidad y conexión con 3AC. |
-| `src/ManejoErrores/ManejadorTipos.java` | Comprobación de tipos y nodos para llamadas a métodos. |
-| `src/ManejoErrores/AnalizadorLexico.java` | Ejecución e impresión de tabla y código intermedio. |
-| `src/ManejoErrores/java_cmasmas.jflex` | Analizador léxico original, sin cambios en esta actividad. |
-| `src/ManejoErrores/ParserJava.java`, `sym.java` | Archivos generados desde JavaCUP. |
+| `src/ManejoErrores/OptimizadorCodigoIntermedio.java` | Implementación de las reglas de optimización. |
+| `src/ManejoErrores/CodigoIntermedio.java` | Generación de 3AC y visualización de ambas versiones. |
+| `src/ManejoErrores/TablaSimbolos.java` | Registro de símbolos y validaciones semánticas anteriores. |
+| `src/ManejoErrores/ManejadorTipos.java` | Verificación de tipos en expresiones y asignaciones. |
+| `src/ManejoErrores/cmasmas_lexico.cup` | Gramática original de la actividad 13, sin cambios. |
+| `src/ManejoErrores/AnalizadorLexico.java` | Clase principal de ejecución, sin cambios. |
 
-## Generación de código intermedio
+## Pruebas de la actividad 14
 
-### Expresiones y temporales
-
-Las expresiones conservan sus temporales `t1`, `t2`, etc., junto con sus comprobaciones de tipos.
-
-### Estructuras condicionales
-
-Las condiciones generan saltos como `if not t1 goto L2`, junto con etiquetas `L1:`, `L2:` e instrucciones `goto`.
-
-Para las estructuras `si/sino`, se generan dos ramas y una etiqueta de salida.
-
-### Selección múltiple
-
-La estructura `segun` realiza comparaciones para cada `caso`. La instrucción `romper` se traduce a un salto hacia la etiqueta de salida.
-
-Cuando un caso no contiene `romper`, se conserva la posibilidad de continuar hacia el siguiente caso.
-
-### Ciclos
-
-- En `mientras`, la condición se evalúa antes del cuerpo.
-- En `para`, se respeta el orden: inicialización, condición, cuerpo y actualización.
-- En `hacer-mientras`, la condición se evalúa después del cuerpo.
-- Se conservan los destinos correctos de `romper` y `continue`, incluidos ciclos anidados.
-
-### Métodos
-
-Los métodos incluyen una etiqueta de entrada, parámetros formales, instrucciones y retornos.
-
-Las llamadas válidas generan `param`, `call` y, cuando corresponde, `return_value`.
-
-### Clases y objetos
-
-La declaración de objeto:
-
-```cpp
-Calculadora c;
-```
-
-Se representa mediante:
-
-```text
-c = create Calculadora
-```
-
-Y una llamada:
-
-```cpp
-c.sumar(1, 2);
-```
-
-Utiliza `param_this` para identificar el objeto receptor.
-
-## Archivos de prueba
-
-| Archivo | Propósito | Resultado comprobado |
-|---|---|---|
-| `prueba_valida_a13.txt` | Estructuras principales, métodos, llamadas y objetos | 14 símbolos, 0 errores, 109 instrucciones 3AC, 40 temporales y 16 etiquetas |
-| `prueba_reglas_a13.txt` | Control anidado, continue dentro de segun, para sin incremento y llamada void | 6 símbolos, 0 errores, 44 instrucciones 3AC, 12 temporales y 8 etiquetas |
-| `prueba_errores_a13.txt` | Condiciones inválidas, llamadas incorrectas, errores de contexto y caso duplicado | 6 símbolos, 7 errores, 43 instrucciones 3AC |
-
-Los archivos de prueba de las actividades anteriores permanecen disponibles para comprobar su funcionamiento.
+| Archivo | Resultado |
+|---|---|
+| `prueba_valida_a14.txt` | 13 símbolos, 0 errores, 55 instrucciones originales y 44 optimizadas. |
+| `prueba_reglas_a14.txt` | 8 símbolos, 0 errores, 19 instrucciones originales y 15 optimizadas. |
+| `prueba_errores_a14.txt` | 5 símbolos, 3 errores semánticos, 11 instrucciones originales y 11 optimizadas. |
+| `prueba_valida_a13.txt` | Prueba de regresión: 14 símbolos, 0 errores, 109 instrucciones originales y 102 optimizadas. |
 
 ## Requisitos
 
-- Apache NetBeans con soporte para proyectos Java con Ant.
-- JDK compatible con la configuración de `nbproject/project.properties`.
+- Apache NetBeans con soporte para Java y Ant.
+- JDK compatible con `nbproject/project.properties`.
 - Bibliotecas JFlex y JavaCUP incluidas en `lib/`.
 
-El proyecto anterior especificaba Java 26. Las pruebas de esta versión se realizaron con OpenJDK 21 ajustando `javac.source` y `javac.target` a 21.
+Las pruebas de compilación se realizaron con OpenJDK 21. Si el proyecto tiene configurada una versión diferente de Java, debe emplearse una plataforma compatible.
 
-## Compilación y ejecución en NetBeans
+## Compilación y ejecución
 
-1. Abrir la carpeta del proyecto, donde se encuentra `build.xml`.
-2. Ejecutar `GeneradorCupSintantico.java` mediante **Shift + F6** para regenerar `ParserJava.java` y `sym.java`.
-3. No es necesario regenerar `cppLexer.java`, porque la especificación `.jflex` no cambió.
-4. Ejecutar **Clean and Build Project**.
-5. Abrir `AnalizadorLexico.java`.
-6. Seleccionar el archivo de prueba mediante la variable `rutaPrueba`.
-7. Ejecutar la clase con **Shift + F6**.
-8. Revisar la salida: reglas reconocidas, Tabla de Símbolos, Código Intermedio (3AC) y contadores.
+1. Abrir el proyecto en Apache NetBeans.
+2. Crear `OptimizadorCodigoIntermedio.java` en el paquete `ManejoErrores`.
+3. Sustituir `CodigoIntermedio.java` por la versión de la actividad 14.
+4. Agregar los tres archivos nuevos de prueba en la raíz del proyecto.
+5. Ejecutar **Clean and Build Project**.
+6. Abrir `AnalizadorLexico.java`.
+7. Modificar la variable `rutaPrueba` para seleccionar el archivo de prueba correspondiente.
+8. Ejecutar la clase con **Shift + F6**.
+9. Revisar la tabla de símbolos, el código intermedio original, el código optimizado y el resumen.
 
-## Alcance y limitaciones
+No es necesario volver a generar `ParserJava.java`, `sym.java` ni `cppLexer.java`, porque no se modificaron los archivos `.cup` o `.jflex`.
 
-El proyecto genera una representación textual de código intermedio, no un ejecutable C++.
+## Comprobación de resultados
 
-La instrucción `create` representa conceptualmente la creación de un objeto, sin implementar administración de memoria.
+Se realizaron pruebas de equivalencia sobre el método `calcular` utilizando seis combinaciones de argumentos.
 
-La sintaxis admitida sigue siendo el subconjunto educativo de C++ del proyecto. Por ejemplo, los objetos se declaran mediante `Calculadora c;`, sin añadir una regla nueva para `new`.
+Los valores de retorno de las instrucciones originales y optimizadas coincidieron en los seis casos probados.
 
-No se realiza optimización del código intermedio, pues corresponde a la siguiente actividad.
+También se confirmó que las validaciones semánticas de incompatibilidad de tipos, división entre cero y condiciones permanecen activas.
 
-Los errores semánticos reportan línea, columna, token y causa. Cuando una construcción no supera la validación, puede omitirse su traducción válida y el análisis continúa cuando la gramática lo permite.
+## Alcance
+
+La optimización trabaja sobre la representación textual de código intermedio generada por este proyecto educativo.
+
+No genera código ejecutable ni modifica la semántica del lenguaje C++ original.
+
+La reutilización de cálculos se realiza dentro de bloques básicos y no constituye una optimización global de todos los caminos.
+
+Las asignaciones eliminadas se consideran sin uso de acuerdo con las instrucciones presentes en el 3AC. El proyecto no realiza un análisis completo de efectos externos ni una demostración formal de equivalencia para todos los programas.
+
+## Actividades anteriores
+
+Se conserva el trabajo desarrollado:
+
+- Actividad 8: Análisis sintáctico de métodos.
+- Actividad 9: Tabla de símbolos.
+- Actividad 10: Verificación semántica de tipos y expresiones.
+- Actividad 11: Estructuras de control, métodos y clases.
+- Actividad 12: Código intermedio de operaciones.
+- Actividad 13: Código intermedio para control de flujo.
+- Actividad 14: Optimización del código intermedio.

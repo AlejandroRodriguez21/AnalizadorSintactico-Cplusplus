@@ -1,0 +1,33 @@
+class Optimizacion {
+    public:
+    int base = 10;
+
+    int calcular(int a, int b) {
+        int sinUso = 999;
+        int repetidaUno = a + b;
+        int repetidaDos = a + b;
+        int total = repetidaUno + repetidaDos;
+        int cambio = 1;
+        cambio = 2;
+        total = total + cambio;
+
+        si (total > 0) {
+            retornar total;
+        } sino {
+            retornar 0;
+        }
+    }
+
+    void probar() {
+        int contador = 0;
+
+        mientras (contador < 2) {
+            contador = contador + 1;
+            romper;
+            contador = contador + 100;
+        }
+
+        int valor = calcular(3, 4);
+        escribir(valor);
+    }
+}

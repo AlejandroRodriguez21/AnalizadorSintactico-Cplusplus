@@ -10,8 +10,8 @@ public class AnalizadorLexico {
     public static void main(String[] args) {
         System.out.println("CENTENO DOMINGUEZ EDGAR YAIR, RAMOS GUTIERREZ RODRIGO, RODRIGUEZ ROMERO ALEJANDRO");
 
-        String rutaPrueba = "prueba_valida_a13.txt";
-        // String rutaPrueba = "prueba_errores_a13.txt";
+        String rutaPrueba = "prueba_valida_a14.txt";
+        // String rutaPrueba = "prueba_errores_a14.txt";
 
         try (Reader lector = new BufferedReader(new FileReader(rutaPrueba))) {
             System.out.println("Archivo analizado: " + rutaPrueba);

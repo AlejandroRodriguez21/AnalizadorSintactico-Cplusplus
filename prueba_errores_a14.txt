@@ -1,0 +1,13 @@
+class OptimizacionErrores {
+    public:
+
+    void ejecutar() {
+        int numero = 5;
+        int incorrecto = numero + "texto";
+        int divisible = numero / 0;
+
+        si (numero) {
+            numero = numero + 1;
+        }
+    }
+}

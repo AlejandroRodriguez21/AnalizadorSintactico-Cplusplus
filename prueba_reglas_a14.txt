@@ -1,0 +1,13 @@
+class ReglasOptimizacion {
+    public:
+
+    int calcular(int a, int b) {
+        int primero = a * b;
+        int segundo = a * b;
+        int sinUso = 7;
+        int sobrescrito = 1;
+        sobrescrito = 5;
+
+        retornar primero + segundo + sobrescrito;
+    }
+}

@@ -9,6 +9,7 @@ import java.util.List;
 
 /** Traduccion de expresiones y flujo de control a codigo de tres direcciones. */
 public class CodigoIntermedio {
+
     public static class Nodo {
         public final String clase, valor;
         public final Nodo izquierdo, derecho;
@@ -34,22 +35,36 @@ public class CodigoIntermedio {
         }
 
         public static Nodo operacion(String operador, Nodo izq, Nodo der) {
-            if (izq == null || (der == null && !"!".equals(operador))) return null;
+            if (izq == null ||
+                    (der == null && !"!".equals(operador))) {
+                return null;
+            }
+
             return new Nodo("OPERACION", operador, izq, der, null, null);
         }
 
         public static Nodo llamada(String etiqueta,
-                List<ManejadorTipos.Expresion> expresiones, String objeto) {
+                List<ManejadorTipos.Expresion> expresiones,
+                String objeto) {
+
             List<Nodo> nodos = new ArrayList<>();
+
             for (ManejadorTipos.Expresion e : expresiones) {
-                if (e == null || e.nodo == null) return null;
+                if (e == null || e.nodo == null) {
+                    return null;
+                }
                 nodos.add(e.nodo);
             }
-            return new Nodo("LLAMADA", etiqueta, null, null, nodos, objeto);
+
+            return new Nodo("LLAMADA", etiqueta, null,
+                    null, nodos, objeto);
         }
 
         public boolean esCeroLiteral() {
-            if (!"LITERAL".equals(clase)) return false;
+            if (!"LITERAL".equals(clase)) {
+                return false;
+            }
+
             try {
                 return Double.parseDouble(valor) == 0.0;
             } catch (NumberFormatException ex) {
@@ -99,7 +114,9 @@ public class CodigoIntermedio {
     private final Deque<Seleccion> selecciones = new ArrayDeque<>();
     private final Deque<String> etiquetasMetodo = new ArrayDeque<>();
     private final Deque<String> iniciosDo = new ArrayDeque<>();
-    private int temporal = 0, etiqueta = 0;
+
+    private int temporal = 0;
+    private int etiqueta = 0;
 
     public String nuevaEtiqueta() {
         return "L" + (++etiqueta);
@@ -110,7 +127,8 @@ public class CodigoIntermedio {
     }
 
     private List<String> salidaActual() {
-        return capturas.isEmpty() ? instrucciones : capturas.peek();
+        return capturas.isEmpty()
+                ? instrucciones : capturas.peek();
     }
 
     private void agregar(String linea) {
@@ -130,9 +148,13 @@ public class CodigoIntermedio {
     }
 
     private String resolver(Nodo nodo, List<String> salida) {
-        if (nodo == null) return null;
+        if (nodo == null) {
+            return null;
+        }
 
-        if ("VARIABLE".equals(nodo.clase)) return nodo.valor;
+        if ("VARIABLE".equals(nodo.clase)) {
+            return nodo.valor;
+        }
 
         if ("LITERAL".equals(nodo.clase)) {
             String t = nuevoTemporal();
@@ -141,72 +163,113 @@ public class CodigoIntermedio {
         }
 
         if ("LLAMADA".equals(nodo.clase)) {
-            if (nodo.objeto != null)
+            if (nodo.objeto != null) {
                 salida.add("param_this " + nodo.objeto);
+            }
 
             for (Nodo argumento : nodo.argumentos) {
                 String valor = resolver(argumento, salida);
-                if (valor == null) return null;
+
+                if (valor == null) {
+                    return null;
+                }
+
                 salida.add("param " + valor);
             }
 
-            salida.add("call " + nodo.valor + ", " + nodo.argumentos.size());
+            salida.add("call " + nodo.valor
+                    + ", " + nodo.argumentos.size());
+
             String t = nuevoTemporal();
             salida.add(t + " = return_value");
             return t;
         }
 
         String a = resolver(nodo.izquierdo, salida);
-        String b = nodo.derecho == null ? null : resolver(nodo.derecho, salida);
+        String b = nodo.derecho == null
+                ? null : resolver(nodo.derecho, salida);
 
-        if (a == null || (nodo.derecho != null && b == null))
+        if (a == null ||
+                (nodo.derecho != null && b == null)) {
             return null;
+        }
 
-        if (("/".equals(nodo.valor) || "%".equals(nodo.valor))
+        if (("/".equals(nodo.valor) ||
+                "%".equals(nodo.valor))
                 && !nodo.derecho.esCeroLiteral()
                 && !"LITERAL".equals(nodo.derecho.clase)) {
-            salida.add("if " + b + " == 0 then error \"Division por cero\"");
+
+            salida.add("if " + b
+                    + " == 0 then error \"Division por cero\"");
         }
 
         String t = nuevoTemporal();
+
         salida.add(t + " = " +
-                (b == null ? "!" + a : a + " " + nodo.valor + " " + b));
+                (b == null
+                    ? "!" + a
+                    : a + " " + nodo.valor + " " + b));
+
         return t;
     }
 
-    private String operando(ManejadorTipos.Expresion expr, List<String> lineas) {
-        if (expr == null || "ERROR".equals(expr.tipo)) return null;
+    private String operando(
+            ManejadorTipos.Expresion expr,
+            List<String> lineas) {
+
+        if (expr == null || "ERROR".equals(expr.tipo)) {
+            return null;
+        }
+
         return resolver(expr.nodo, lineas);
     }
 
-    public void asignar(String destino, ManejadorTipos.Expresion expr) {
+    public void asignar(
+            String destino,
+            ManejadorTipos.Expresion expr) {
+
         List<String> partes = new ArrayList<>();
         String fuente = operando(expr, partes);
-        if (fuente == null) return;
+
+        if (fuente == null) {
+            return;
+        }
 
         partes.add(destino + " = " + fuente);
         agregarTodo(partes);
     }
 
     public void invocar(ManejadorTipos.Expresion expr) {
-        if (expr == null || "ERROR".equals(expr.tipo)
-                || expr.nodo == null) return;
+        if (expr == null
+                || "ERROR".equals(expr.tipo)
+                || expr.nodo == null) {
+            return;
+        }
 
-        if (!"LLAMADA".equals(expr.nodo.clase)) return;
+        if (!"LLAMADA".equals(expr.nodo.clase)) {
+            return;
+        }
 
         List<String> partes = new ArrayList<>();
         Nodo n = expr.nodo;
 
-        if (n.objeto != null)
+        if (n.objeto != null) {
             partes.add("param_this " + n.objeto);
+        }
 
         for (Nodo arg : n.argumentos) {
             String p = resolver(arg, partes);
-            if (p == null) return;
+
+            if (p == null) {
+                return;
+            }
+
             partes.add("param " + p);
         }
 
-        partes.add("call " + n.valor + ", " + n.argumentos.size());
+        partes.add("call " + n.valor
+                + ", " + n.argumentos.size());
+
         agregarTodo(partes);
     }
 
@@ -265,12 +328,16 @@ public class CodigoIntermedio {
         return verdadero;
     }
 
-    public void finalizarIf(ManejadorTipos.Expresion condicion) {
+    public void finalizarIf(
+            ManejadorTipos.Expresion condicion) {
+
         List<String> verdadero = terminarCaptura();
         List<String> partes = new ArrayList<>();
         String t = operando(condicion, partes);
 
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
 
         String fin = nuevaEtiqueta();
 
@@ -280,13 +347,17 @@ public class CodigoIntermedio {
         agregar(fin + ":");
     }
 
-    public void finalizarIfElse(ManejadorTipos.Expresion condicion,
-                               List<String> verdadero) {
+    public void finalizarIfElse(
+            ManejadorTipos.Expresion condicion,
+            List<String> verdadero) {
+
         List<String> falso = terminarCaptura();
         List<String> partes = new ArrayList<>();
         String t = operando(condicion, partes);
 
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
 
         String lFalso = nuevaEtiqueta();
         String fin = nuevaEtiqueta();
@@ -308,14 +379,18 @@ public class CodigoIntermedio {
         capturar();
     }
 
-    public void finalizarWhile(ManejadorTipos.Expresion condicion) {
+    public void finalizarWhile(
+            ManejadorTipos.Expresion condicion) {
+
         List<String> cuerpo = terminarCaptura();
         Salto s = saltos.pop();
 
         List<String> partes = new ArrayList<>();
         String t = operando(condicion, partes);
 
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
 
         agregar(s.continuar + ":");
         agregarTodo(partes);
@@ -335,7 +410,9 @@ public class CodigoIntermedio {
         capturar();
     }
 
-    public void finalizarDoWhile(ManejadorTipos.Expresion condicion) {
+    public void finalizarDoWhile(
+            ManejadorTipos.Expresion condicion) {
+
         List<String> cuerpo = terminarCaptura();
         Salto s = saltos.pop();
         String inicio = iniciosDo.pop();
@@ -343,7 +420,9 @@ public class CodigoIntermedio {
         List<String> partes = new ArrayList<>();
         String t = operando(condicion, partes);
 
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
 
         agregar(inicio + ":");
         agregarTodo(cuerpo);
@@ -374,7 +453,9 @@ public class CodigoIntermedio {
         capturar();
     }
 
-    public void finalizarFor(ManejadorTipos.Expresion condicion) {
+    public void finalizarFor(
+            ManejadorTipos.Expresion condicion) {
+
         List<String> cuerpo = terminarCaptura();
         CicloFor f = ciclosFor.pop();
         saltos.pop();
@@ -382,7 +463,9 @@ public class CodigoIntermedio {
         List<String> partes = new ArrayList<>();
         String t = operando(condicion, partes);
 
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
 
         agregarTodo(f.inicializacion);
         agregar(f.inicio + ":");
@@ -395,13 +478,16 @@ public class CodigoIntermedio {
         agregar(f.fin + ":");
     }
 
-    public void iniciarSwitch(ManejadorTipos.Expresion expresion) {
+    public void iniciarSwitch(
+            ManejadorTipos.Expresion expresion) {
+
         Seleccion seleccion = new Seleccion();
         seleccion.expresion = expresion;
         seleccion.fin = nuevaEtiqueta();
 
         selecciones.push(seleccion);
-        saltos.push(new Salto(seleccion.fin, null, false));
+        saltos.push(
+                new Salto(seleccion.fin, null, false));
     }
 
     public void iniciarCaso() {
@@ -410,6 +496,7 @@ public class CodigoIntermedio {
 
     public void finalizarCaso(String valor) {
         List<String> cuerpo = terminarCaptura();
+
         selecciones.peek().casos.add(
                 new Caso(valor, nuevaEtiqueta(), cuerpo));
     }
@@ -431,7 +518,9 @@ public class CodigoIntermedio {
         List<String> partes = new ArrayList<>();
         String t = operando(s.expresion, partes);
 
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
 
         agregarTodo(partes);
 
@@ -440,7 +529,9 @@ public class CodigoIntermedio {
                     + " goto " + caso.etiqueta);
         }
 
-        agregar("goto " + (s.porDefecto == null ? s.fin : s.porDefecto));
+        agregar("goto " +
+                (s.porDefecto == null
+                    ? s.fin : s.porDefecto));
 
         for (Caso caso : s.casos) {
             agregar(caso.etiqueta + ":");
@@ -456,8 +547,9 @@ public class CodigoIntermedio {
     }
 
     public void romper() {
-        if (!saltos.isEmpty())
+        if (!saltos.isEmpty()) {
             agregar("goto " + saltos.peek().fin);
+        }
     }
 
     public void continuar() {
@@ -471,15 +563,32 @@ public class CodigoIntermedio {
 
     public void imprimir() {
         System.out.println(
-                "\n================ CODIGO INTERMEDIO (3AC) ================");
+            "\n================ CODIGO INTERMEDIO ORIGINAL (3AC) ================");
 
-        for (String linea : instrucciones)
+        for (String linea : instrucciones) {
             System.out.println(linea);
+        }
 
-        System.out.println("Total de instrucciones 3AC: "
-                + instrucciones.size());
-        System.out.println("Total de temporales: " + temporal);
-        System.out.println("Total de etiquetas: " + etiqueta);
-        System.out.println("=========================================================");
+        System.out.println(
+            "Total de instrucciones originales: "
+            + instrucciones.size());
+
+        System.out.println(
+            "Total de temporales generados: " + temporal);
+
+        System.out.println(
+            "Total de etiquetas generadas: " + etiqueta);
+
+        System.out.println(
+            "=================================================================");
+
+        // ACTIVIDAD 14:
+        // Se optimiza una copia del 3AC para conservar
+        // intacta la secuencia original.
+
+        OptimizadorCodigoIntermedio.Resultado resultado =
+                OptimizadorCodigoIntermedio.optimizar(instrucciones);
+
+        resultado.imprimir();
     }
 }
