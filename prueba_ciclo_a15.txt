@@ -1,0 +1,13 @@
+
+class CicloFinal {
+    public:
+    int principal() {
+        int contador = 0;
+
+        mientras (contador < 4) {
+            contador = contador + 1;
+        }
+
+        retornar contador;
+    }
+}

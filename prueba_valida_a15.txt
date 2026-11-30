@@ -1,0 +1,17 @@
+
+class CalculadoraFinal {
+    public:
+    int sumar(int a, int b) {
+        retornar a + b;
+    }
+
+    int principal() {
+        int resultado = sumar(4, 7);
+
+        si (resultado > 6) {
+            retornar resultado + 10;
+        } sino {
+            retornar 0;
+        }
+    }
+}

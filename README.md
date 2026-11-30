@@ -1,9 +1,10 @@
 
-# Analizador de C++ — Actividad 14: Optimización de código intermedio
+# Analizador C++ — Actividad 15: Generación de código ejecutable
 
 **Materia:** Traductores de Lenguajes  
-**Lenguaje de implementación:** Java, JFlex y JavaCUP  
-**Lenguaje analizado:** Subconjunto didáctico de C++ con algunas palabras reservadas en español
+**Implementación:** Java, JFlex y JavaCUP  
+**Lenguaje de entrada:** Subconjunto didáctico de C++ con palabras reservadas en español  
+**Procesador objetivo del generador nativo:** x86-64 mediante g++
 
 ## Integrantes
 
@@ -13,138 +14,68 @@
 
 ## Objetivo
 
-Optimizar el código intermedio de tres direcciones (3AC) generado en las actividades anteriores, identificando y eliminando instrucciones inalcanzables, asignaciones innecesarias y cálculos repetidos, procurando conservar el resultado de las operaciones representadas.
+Transformar instrucciones de código intermedio optimizado (3AC) en un programa compilable, generar ensamblador del procesador objetivo y un archivo ejecutable del sistema operativo, y registrar las direcciones lógicas de sus símbolos y etiquetas.
 
-## Funcionalidades de la actividad 14
+## Cambios de la actividad 15
 
-### 1. Identificación de código inalcanzable
+- `src/ManejoErrores/GeneradorCodigoEjecutable.java`: nueva clase que recibe 3AC optimizado, asigna direcciones lógicas, traduce las operaciones soportadas a C++ y utiliza g++ para obtener ensamblador nativo y ejecutable.
+- `src/ManejoErrores/AnalizadorLexico.java`: continúa mostrando tabla de símbolos y 3AC original/optimizado; después invoca al generador nativo solamente cuando no se reportan errores semánticos.
+- No se modifican la gramática `.cup`, JFlex, la tabla de símbolos, el optimizador ni las reglas semánticas de las actividades anteriores.
 
-Se identifican instrucciones posteriores a saltos incondicionales `goto` o instrucciones `return` que no pueden ejecutarse secuencialmente antes de la siguiente etiqueta o límite estructural.
+## Instrucciones de máquina y archivos obtenidos
 
-Las instrucciones alcanzables desde otras etiquetas se conservan.
+El flujo de generación es:
 
-### 2. Eliminación de variables sin uso
+1. Analizador léxico, sintáctico y semántico.
+2. Código intermedio 3AC original y optimización de la actividad 14.
+3. Traducción del 3AC compatible a `codigo_final_a15.cpp`.
+4. Generación de `codigo_final_a15.s` con g++ (ensamblador real del procesador).
+5. Compilación y enlace de `codigo_final_a15.exe` en Windows, o `codigo_final_a15` en Linux.
+6. Ejecución del archivo resultante y visualización del valor de retorno.
 
-Se identifican asignaciones puras a temporales o variables locales cuyo valor no vuelve a utilizarse en el código intermedio.
+Los archivos se guardan en `salida_actividad15/` dentro de la carpeta de trabajo del proyecto. La consola muestra los pasos, algunas instrucciones de ensamblador y el resultado de ejecutar el binario.
 
-No se eliminan instrucciones con efectos observables, como llamadas a métodos, creación de objetos o comprobaciones de división por cero.
+## Direcciones y tabla de símbolos
 
-### 3. Eliminación de cálculos repetidos
+`salida_actividad15/tabla_direcciones_a15.txt` incluye direcciones **lógicas de referencia** para variables y etiquetas. Las variables se enumeran desde `0x2000` en intervalos de 8 bytes y las etiquetas desde `0x1000` en intervalos de 4.
 
-Se identifican expresiones que realizan la misma operación sobre los mismos operandos dentro de un bloque básico.
+Estas direcciones no deben confundirse con las direcciones físicas o virtuales definitivas asignadas por el enlazador y el sistema operativo; el código nativo real se encuentra en el ensamblador y en el ejecutable.
 
-Cuando el resultado anterior continúa siendo válido, se reutiliza en lugar de calcular nuevamente la expresión.
+## Pruebas
 
-Ejemplo:
-
-```text
-Original:
-t1 = a + b
-t2 = a + b
-resultado = t2
-
-Optimizado:
-t1 = a + b
-t2 = t1
-resultado = t2
-```
-
-La optimización se limita a bloques básicos y se invalidan resultados cuando cambia uno de sus operandos.
-
-### 4. Eliminación de asignaciones sobrescritas
-
-Cuando una variable recibe un valor que se sobrescribe antes de cualquier lectura, se elimina la asignación anterior.
-
-Ejemplo:
-
-```text
-Original:
-x = 1
-x = 2
-return x
-
-Optimizado:
-x = 2
-return x
-```
-
-### 5. Comparación del código original y optimizado
-
-La consola muestra dos secciones:
-
-- `CODIGO INTERMEDIO ORIGINAL (3AC)`
-- `CODIGO INTERMEDIO OPTIMIZADO`
-
-También presenta un resumen con el total original, el total optimizado, instrucciones eliminadas, operaciones reutilizadas y asignaciones retiradas.
-
-## Archivos principales
-
-| Archivo | Función |
-|---|---|
-| `src/ManejoErrores/OptimizadorCodigoIntermedio.java` | Implementación de las reglas de optimización. |
-| `src/ManejoErrores/CodigoIntermedio.java` | Generación de 3AC y visualización de ambas versiones. |
-| `src/ManejoErrores/TablaSimbolos.java` | Registro de símbolos y validaciones semánticas anteriores. |
-| `src/ManejoErrores/ManejadorTipos.java` | Verificación de tipos en expresiones y asignaciones. |
-| `src/ManejoErrores/cmasmas_lexico.cup` | Gramática original de la actividad 13, sin cambios. |
-| `src/ManejoErrores/AnalizadorLexico.java` | Clase principal de ejecución, sin cambios. |
-
-## Pruebas de la actividad 14
-
-| Archivo | Resultado |
-|---|---|
-| `prueba_valida_a14.txt` | 13 símbolos, 0 errores, 55 instrucciones originales y 44 optimizadas. |
-| `prueba_reglas_a14.txt` | 8 símbolos, 0 errores, 19 instrucciones originales y 15 optimizadas. |
-| `prueba_errores_a14.txt` | 5 símbolos, 3 errores semánticos, 11 instrucciones originales y 11 optimizadas. |
-| `prueba_valida_a13.txt` | Prueba de regresión: 14 símbolos, 0 errores, 109 instrucciones originales y 102 optimizadas. |
+- `prueba_valida_a15.txt`: operaciones enteras, llamada a método, parámetros, comparación, `si/sino` y retorno. Resultado esperado del ejecutable: **21**.
+- `prueba_ciclo_a15.txt`: inicialización, ciclo `mientras`, comparación, incremento, salto y retorno. Resultado esperado: **4**.
+- `prueba_errores_a15.txt`: asignación incompatible de `string` a `int`; debe aparecer un error semántico y no generarse un nuevo ejecutable.
 
 ## Requisitos
 
-- Apache NetBeans con soporte para Java y Ant.
-- JDK compatible con `nbproject/project.properties`.
-- Bibliotecas JFlex y JavaCUP incluidas en `lib/`.
+- Apache NetBeans con Java y Ant.
+- El JDK compatible con las propiedades de compilación del proyecto.
+- El compilador **g++ de 64 bits**, accesible desde la variable de entorno `PATH`.
+  - Windows: g++ de MinGW-w64/MSYS2, correctamente configurado en el PATH del equipo.
+  - Linux: g++ para x86-64.
 
-Las pruebas de compilación se realizaron con OpenJDK 21. Si el proyecto tiene configurada una versión diferente de Java, debe emplearse una plataforma compatible.
+Comprueba el compilador en una terminal con `g++ --version`. El proyecto Java puede funcionar sin g++, pero no podrá generar el archivo ejecutable nativo.
 
-## Compilación y ejecución
+## Ejecución en NetBeans
 
-1. Abrir el proyecto en Apache NetBeans.
-2. Crear `OptimizadorCodigoIntermedio.java` en el paquete `ManejoErrores`.
-3. Sustituir `CodigoIntermedio.java` por la versión de la actividad 14.
-4. Agregar los tres archivos nuevos de prueba en la raíz del proyecto.
-5. Ejecutar **Clean and Build Project**.
-6. Abrir `AnalizadorLexico.java`.
-7. Modificar la variable `rutaPrueba` para seleccionar el archivo de prueba correspondiente.
-8. Ejecutar la clase con **Shift + F6**.
-9. Revisar la tabla de símbolos, el código intermedio original, el código optimizado y el resumen.
-
-No es necesario volver a generar `ParserJava.java`, `sym.java` ni `cppLexer.java`, porque no se modificaron los archivos `.cup` o `.jflex`.
-
-## Comprobación de resultados
-
-Se realizaron pruebas de equivalencia sobre el método `calcular` utilizando seis combinaciones de argumentos.
-
-Los valores de retorno de las instrucciones originales y optimizadas coincidieron en los seis casos probados.
-
-También se confirmó que las validaciones semánticas de incompatibilidad de tipos, división entre cero y condiciones permanecen activas.
+1. Respaldar la actividad 14.
+2. Crear `GeneradorCodigoEjecutable.java` y sustituir `AnalizadorLexico.java` con los archivos completos de la actividad 15.
+3. Colocar los tres archivos de prueba junto a `build.xml`.
+4. Ejecutar **Clean and Build Project**. No es necesario regenerar JFlex ni JavaCUP.
+5. En `AnalizadorLexico.java`, seleccionar un archivo mediante `rutaPrueba`.
+6. Ejecutar `AnalizadorLexico.java` con **Shift + F6**.
+7. Revisar las secciones de tabla de símbolos, 3AC original, 3AC optimizado, direcciones, ensamblador y ejecución nativa.
+8. Abrir `salida_actividad15` para comprobar físicamente los archivos generados.
 
 ## Alcance
 
-La optimización trabaja sobre la representación textual de código intermedio generada por este proyecto educativo.
+La ruta nativa implementada traduce expresiones y variables **enteras y booleanas**, asignaciones, operaciones aritméticas y lógicas, saltos, etiquetas, retornos, llamadas con argumentos, parámetros, campos y creación básica de objetos.
 
-No genera código ejecutable ni modifica la semántica del lenguaje C++ original.
+Se necesita un método sin parámetros llamado `principal`, `ejecutar` o `probar` como punto de entrada.
 
-La reutilización de cálculos se realiza dentro de bloques básicos y no constituye una optimización global de todos los caminos.
+Por seguridad y precisión, cuando el 3AC contiene instrucciones incompatibles con este backend (por ejemplo, valores decimales o cadenas), se informa del problema y no se presenta un ejecutable inválido como si fuera un éxito.
 
-Las asignaciones eliminadas se consideran sin uso de acuerdo con las instrucciones presentes en el 3AC. El proyecto no realiza un análisis completo de efectos externos ni una demostración formal de equivalencia para todos los programas.
+No se implementa la traducción completa de todo el estándar de C++, administración avanzada de memoria ni una arquitectura de procesador diferente a la elegida.
 
-## Actividades anteriores
-
-Se conserva el trabajo desarrollado:
-
-- Actividad 8: Análisis sintáctico de métodos.
-- Actividad 9: Tabla de símbolos.
-- Actividad 10: Verificación semántica de tipos y expresiones.
-- Actividad 11: Estructuras de control, métodos y clases.
-- Actividad 12: Código intermedio de operaciones.
-- Actividad 13: Código intermedio para control de flujo.
-- Actividad 14: Optimización del código intermedio.
+El ensamblador es creado por g++ a partir del C++ generado; **no se afirma que el archivo `.cpp` ni el mapa de direcciones sean por sí mismos código máquina**.

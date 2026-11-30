@@ -1,0 +1,9 @@
+
+class EjemploIncorrecto {
+    public:
+    int principal() {
+        int valor = 2;
+        valor = "texto";
+        retornar valor;
+    }
+}
