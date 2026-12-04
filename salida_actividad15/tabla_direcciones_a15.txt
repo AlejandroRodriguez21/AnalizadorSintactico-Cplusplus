@@ -1,19 +1,12 @@
 DIRECCIONES LOGICAS (NO DIRECCIONES FISICAS DEL EJECUTABLE)
 VARIABLE / TEMPORAL	DIRECCION
-M_CalculadoraFinal_sumar_1.a	0x2000
-M_CalculadoraFinal_sumar_1.b	0x2008
-M_CalculadoraFinal_sumar_1.t1	0x2010
-M_CalculadoraFinal_principal_1.t2	0x2018
-M_CalculadoraFinal_principal_1.t3	0x2020
-M_CalculadoraFinal_principal_1.t4	0x2028
-M_CalculadoraFinal_principal_1.resultado	0x2030
-M_CalculadoraFinal_principal_1.t8	0x2038
-M_CalculadoraFinal_principal_1.t9	0x2040
-M_CalculadoraFinal_principal_1.t5	0x2048
-M_CalculadoraFinal_principal_1.t6	0x2050
-M_CalculadoraFinal_principal_1.t7	0x2058
+M_CicloFinal_principal_1.t1	0x2000
+M_CicloFinal_principal_1.contador	0x2008
+M_CicloFinal_principal_1.t4	0x2010
+M_CicloFinal_principal_1.t5	0x2018
+M_CicloFinal_principal_1.t2	0x2020
+M_CicloFinal_principal_1.t3	0x2028
 ETIQUETA / METODO	DIRECCION
-M_CalculadoraFinal_sumar_1	0x1000
-M_CalculadoraFinal_principal_1	0x1004
-L1	0x1008
-L2	0x100C
+M_CicloFinal_principal_1	0x1000
+L1	0x1004
+L2	0x1008

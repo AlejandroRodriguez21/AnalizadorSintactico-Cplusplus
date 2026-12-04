@@ -5,11 +5,14 @@ import java_cup.runtime.*;
 
 parser code {:
     private final TablaSimbolos tabla = new TablaSimbolos();
+    private int erroresSintacticos = 0;
 
     public TablaSimbolos getTablaSimbolos() { return tabla; }
+    public int getErroresSintacticos() { return erroresSintacticos; }
 
     @Override
     public void report_error(String message, Object info) {
+        erroresSintacticos++;
         if (info instanceof java_cup.runtime.Symbol) {
             java_cup.runtime.Symbol s = (java_cup.runtime.Symbol) info;
             if (s.sym != sym.error) {
@@ -48,7 +51,8 @@ non terminal String tipo_dato, valor;
 non terminal ManejoErrores.ManejadorTipos.Expresion expresion, condicion;
 non terminal java.util.List lista_identificadores;
 non terminal Boolean lista_sentencias, sentencia, bloque, retorno, estructura_control, seleccion_simple, seleccion_doble, seleccion_multiple, ciclo_mientras, ciclo_hacer_mientras, ciclo_para;
-non terminal lectura, escritura, asignacion, lista_elementos;
+non terminal lectura, escritura, asignacion;
+non terminal java.util.List lista_elementos;
 non terminal lista_casos, caso, defecto, cabecera_switch, inicio_if, inicio_caso, inicio_defecto, inicio_while, inicio_do, comienzo_actualizacion_for, comienzo_cuerpo_for;
 non terminal java.util.List inicio_else;
 non terminal actualizacion_para, dec_var_local, inicio_ciclo, inicio_for, fin_firma;
@@ -275,7 +279,8 @@ actualizacion_para ::= IDENTIFICADOR:n IGUAL expresion:e
 lectura ::= LEER PARENTESIS_A lista_identificadores:ids PARENTESIS_C PUNTO_COMA
     {: for(Object obj:ids) { TablaSimbolos.Referencia r=(TablaSimbolos.Referencia)obj;
          parser.getTablaSimbolos().verificarUso(r.id,r.linea,r.columna); } :} ;
-escritura ::= ESCRIBIR PARENTESIS_A lista_elementos PARENTESIS_C PUNTO_COMA ;
+escritura ::= ESCRIBIR PARENTESIS_A lista_elementos:elementos PARENTESIS_C PUNTO_COMA
+    {: parser.getTablaSimbolos().getCodigoIntermedio().escribir(elementos); :} ;
 
 /* Las variables locales requieren inicializacion; los atributos no. */
 dec_var_local ::= tipo_dato:t IDENTIFICADOR:n IGUAL expresion:v PUNTO_COMA
@@ -290,7 +295,11 @@ asignacion ::= IDENTIFICADOR:n IGUAL expresion:e PUNTO_COMA
              {: parser.getTablaSimbolos().asignar(n,e,nleft+1,nright+1); :}
              | IDENTIFICADOR:obj PUNTO IDENTIFICADOR:n IGUAL expresion:e PUNTO_COMA
              {: parser.getTablaSimbolos().asignarAtributo(obj,n,e,nleft+1,nright+1); :} ;
-lista_elementos ::= expresion | lista_elementos COMA expresion ;
+lista_elementos ::= expresion:e
+    {: java.util.List elementos = new java.util.ArrayList();
+       elementos.add(e); RESULT = elementos; :}
+    | lista_elementos:elementos COMA expresion:e
+    {: elementos.add(e); RESULT = elementos; :} ;
 
 /* ACTIVIDAD 10: los no terminales propagan tipo y representacion textual. */
 expresion ::= expresion:a MAS:op expresion:b

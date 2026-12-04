@@ -1,0 +1,9 @@
+class PresupuestoErrores {
+    public:
+    int principal() {
+        int ancho = 10;
+        int precio = "texto";
+        int total = ancho + desconocido;
+        retornar total;
+    }
+}

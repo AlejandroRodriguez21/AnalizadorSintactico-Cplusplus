@@ -525,6 +525,22 @@ public class GeneradorCodigoEjecutable {
             return;
         }
 
+        if (linea.equals("print_end")) {
+            b.append("    std::cout << std::endl;\n");
+            return;
+        }
+
+        if (linea.startsWith("print ")) {
+            String valor = linea.substring(6).trim();
+            if (valor.startsWith("\"") && valor.endsWith("\"")) {
+                b.append("    std::cout << ").append(valor).append(";\n");
+            } else {
+                b.append("    std::cout << ")
+                        .append(op(valor, m, c, locales)).append(";\n");
+            }
+            return;
+        }
+
         if (linea.equals("return")) {
             b.append("    return 0;\n");
             return;

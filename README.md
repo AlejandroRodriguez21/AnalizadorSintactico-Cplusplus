@@ -1,10 +1,12 @@
 
-# Analizador C++ — Actividad 15: Generación de código ejecutable
+# Proyecto final — Traductores de Lenguajes
+
+## Compilador de un subconjunto de C++: presupuesto de impermeabilización
 
 **Materia:** Traductores de Lenguajes  
 **Implementación:** Java, JFlex y JavaCUP  
-**Lenguaje de entrada:** Subconjunto didáctico de C++ con palabras reservadas en español  
-**Procesador objetivo del generador nativo:** x86-64 mediante g++
+**Lenguaje analizado:** Subconjunto educativo de C++  
+**Proyecto:** Presentación final del compilador
 
 ## Integrantes
 
@@ -14,68 +16,190 @@
 
 ## Objetivo
 
-Transformar instrucciones de código intermedio optimizado (3AC) en un programa compilable, generar ensamblador del procesador objetivo y un archivo ejecutable del sistema operativo, y registrar las direcciones lógicas de sus símbolos y etiquetas.
+Demostrar el funcionamiento integrado de las fases de análisis y síntesis de un compilador mediante un programa que calcule el presupuesto de impermeabilización de una piscina rectangular.
 
-## Cambios de la actividad 15
+Se comprueban la identificación de tokens, el reconocimiento gramatical, las validaciones semánticas, la tabla de símbolos, la gestión de errores, la generación de código intermedio, su optimización y la generación de un ejecutable nativo.
 
-- `src/ManejoErrores/GeneradorCodigoEjecutable.java`: nueva clase que recibe 3AC optimizado, asigna direcciones lógicas, traduce las operaciones soportadas a C++ y utiliza g++ para obtener ensamblador nativo y ejecutable.
-- `src/ManejoErrores/AnalizadorLexico.java`: continúa mostrando tabla de símbolos y 3AC original/optimizado; después invoca al generador nativo solamente cuando no se reportan errores semánticos.
-- No se modifican la gramática `.cup`, JFlex, la tabla de símbolos, el optimizador ni las reglas semánticas de las actividades anteriores.
+## Problema resuelto
 
-## Instrucciones de máquina y archivos obtenidos
+Se requiere impermeabilizar una piscina de 30 metros de largo, 10 metros de ancho y 2 metros de profundidad.
 
-El flujo de generación es:
+Datos:
+- Rendimiento: 2 m² por litro considerando dos manos.
+- Capacidad de cada cubeta: 20 litros.
+- Precio de una cubeta: $4,500 MXN.
+- Promoción: por cada 5 cubetas se pagan 4.
+- Mano de obra: $100 MXN por m².
 
-1. Analizador léxico, sintáctico y semántico.
-2. Código intermedio 3AC original y optimización de la actividad 14.
-3. Traducción del 3AC compatible a `codigo_final_a15.cpp`.
-4. Generación de `codigo_final_a15.s` con g++ (ensamblador real del procesador).
-5. Compilación y enlace de `codigo_final_a15.exe` en Windows, o `codigo_final_a15` en Linux.
-6. Ejecución del archivo resultante y visualización del valor de retorno.
+Resultados:
+- Área del fondo: 300 m².
+- Área de muros: 160 m².
+- Área total: 460 m².
+- Impermeabilizante: 230 litros.
+- Cubetas necesarias: 12.
+- Cubetas pagadas: 10.
+- Costo de material: $45,000 MXN.
+- Costo de mano de obra: $46,000 MXN.
+- Presupuesto total: $91,000 MXN.
 
-Los archivos se guardan en `salida_actividad15/` dentro de la carpeta de trabajo del proyecto. La consola muestra los pasos, algunas instrucciones de ensamblador y el resultado de ejecutar el binario.
+El cálculo utiliza exclusivamente valores inicializados en el código. No solicita información por teclado.
 
-## Direcciones y tabla de símbolos
+## Estructura del programa de prueba
 
-`salida_actividad15/tabla_direcciones_a15.txt` incluye direcciones **lógicas de referencia** para variables y etiquetas. Las variables se enumeran desde `0x2000` en intervalos de 8 bytes y las etiquetas desde `0x1000` en intervalos de 4.
+El archivo `prueba_final_piscina.txt` contiene la clase `PresupuestoPiscina` y los métodos:
 
-Estas direcciones no deben confundirse con las direcciones físicas o virtuales definitivas asignadas por el enlazador y el sistema operativo; el código nativo real se encuentra en el ensamblador y en el ejecutable.
+- `calcularPresupuesto`: recibe nueve parámetros, realiza los cálculos, imprime el desglose y retorna el presupuesto total.
+- `principal`: inicializa los datos, llama a `calcularPresupuesto` y devuelve el resultado.
 
-## Pruebas
+La sintaxis está adaptada a las reglas del analizador. Se utilizan `class`, `int`, `escribir` y `retornar`.
 
-- `prueba_valida_a15.txt`: operaciones enteras, llamada a método, parámetros, comparación, `si/sino` y retorno. Resultado esperado del ejecutable: **21**.
-- `prueba_ciclo_a15.txt`: inicialización, ciclo `mientras`, comparación, incremento, salto y retorno. Resultado esperado: **4**.
-- `prueba_errores_a15.txt`: asignación incompatible de `string` a `int`; debe aparecer un error semántico y no generarse un nuevo ejecutable.
+## Fases implementadas
+
+### 1. Análisis léxico
+
+El analizador JFlex identifica tokens tales como:
+- Palabras reservadas.
+- Tipos de datos.
+- Identificadores.
+- Constantes enteras.
+- Cadenas.
+- Operadores.
+- Signos de puntuación.
+
+La consola presenta cada token con línea, columna y valor, además del total y los errores léxicos.
+
+### 2. Análisis sintáctico
+
+JavaCUP comprueba la estructura de las clases, métodos, parámetros, declaraciones, operaciones, llamadas, instrucciones de escritura y retorno.
+
+La gramática mantiene reglas de recuperación de errores sintácticos.
+
+### 3. Análisis semántico
+
+Se verifican:
+- Declaraciones y ámbitos.
+- Convenciones de identificadores.
+- Compatibilidad de tipos.
+- Inicializaciones.
+- Llamadas a métodos y número y tipos de argumentos.
+- Tipos de retorno.
+- Uso de identificadores declarados.
+
+El análisis final presenta el total de errores.
+
+### 4. Tabla de símbolos
+
+Se conservan los registros de clase, métodos, parámetros y variables, con categoría, tipo, valor textual, ámbito, acceso, línea, columna y token.
+
+### 5. Código intermedio
+
+La clase `CodigoIntermedio` genera instrucciones de tres direcciones, temporales, llamadas, parámetros y retornos.
+
+La salida de `escribir` se representa mediante instrucciones `print` y `print_end`.
+
+### 6. Optimización
+
+`OptimizadorCodigoIntermedio` conserva la implementación anterior para detectar instrucciones inalcanzables, asignaciones innecesarias y cálculos repetidos.
+
+La consola presenta el 3AC original, el optimizado y los contadores de cada uno.
+
+### 7. Generación de ejecutable
+
+`GeneradorCodigoEjecutable` transforma las instrucciones compatibles a un archivo C++ generado, que posteriormente compila con `g++`.
+
+Se generan:
+- `codigo_final_a15.cpp`
+- `codigo_final_a15.s`
+- `codigo_final_a15.exe` en Windows
+- `tabla_direcciones_a15.txt`
+
+Las direcciones de la tabla son referencias lógicas y no direcciones físicas o virtuales definitivas.
+
+El ejecutable imprime el detalle del presupuesto y su resultado final.
+
+## Archivos principales
+
+| Archivo | Función |
+|---|---|
+| `java_cmasmas.jflex` | Reglas del analizador léxico |
+| `cmasmas_lexico.cup` | Gramática y acciones semánticas |
+| `cppLexer.java` | Lexer generado por JFlex |
+| `ParserJava.java` | Parser generado por JavaCUP |
+| `sym.java` | Tokens generados por JavaCUP |
+| `TablaSimbolos.java` | Registro de identificadores y validaciones |
+| `ManejadorTipos.java` | Compatibilidad de tipos |
+| `CodigoIntermedio.java` | Generación de código de tres direcciones |
+| `OptimizadorCodigoIntermedio.java` | Optimización del 3AC |
+| `GeneradorCodigoEjecutable.java` | Traducción y compilación nativa |
+| `AnalizadorLexico.java` | Clase principal |
+| `prueba_final_piscina.txt` | Caso de prueba válido |
+| `prueba_final_errores.txt` | Caso de prueba semánticamente incorrecto |
 
 ## Requisitos
 
-- Apache NetBeans con Java y Ant.
-- El JDK compatible con las propiedades de compilación del proyecto.
-- El compilador **g++ de 64 bits**, accesible desde la variable de entorno `PATH`.
-  - Windows: g++ de MinGW-w64/MSYS2, correctamente configurado en el PATH del equipo.
-  - Linux: g++ para x86-64.
+- Apache NetBeans con soporte Java y Ant.
+- JDK compatible con la configuración del proyecto.
+- JavaCUP y JFlex, cuyas bibliotecas están incluidas en `lib/`.
+- Compilador `g++` compatible con el sistema, accesible desde PATH.
 
-Comprueba el compilador en una terminal con `g++ --version`. El proyecto Java puede funcionar sin g++, pero no podrá generar el archivo ejecutable nativo.
+Las pruebas de esta versión se realizaron con OpenJDK 21 y g++ sobre Linux. En Windows debe comprobarse el funcionamiento del compilador de MinGW-w64.
 
-## Ejecución en NetBeans
+## Compilar en NetBeans
 
-1. Respaldar la actividad 14.
-2. Crear `GeneradorCodigoEjecutable.java` y sustituir `AnalizadorLexico.java` con los archivos completos de la actividad 15.
-3. Colocar los tres archivos de prueba junto a `build.xml`.
-4. Ejecutar **Clean and Build Project**. No es necesario regenerar JFlex ni JavaCUP.
-5. En `AnalizadorLexico.java`, seleccionar un archivo mediante `rutaPrueba`.
-6. Ejecutar `AnalizadorLexico.java` con **Shift + F6**.
-7. Revisar las secciones de tabla de símbolos, 3AC original, 3AC optimizado, direcciones, ensamblador y ejecución nativa.
-8. Abrir `salida_actividad15` para comprobar físicamente los archivos generados.
+1. Abrir la carpeta del proyecto.
+2. Guardar los archivos Java modificados y la gramática CUP.
+3. Ejecutar `GeneradorCupSintantico.java` con Shift + F6.
+4. Confirmar que se regeneraron `ParserJava.java` y `sym.java`.
+5. Ejecutar Clean and Build Project.
+6. Abrir `AnalizadorLexico.java`.
+7. Dejar activa `prueba_final_piscina.txt`.
+8. Ejecutar con Shift + F6.
+9. Revisar las fases de análisis y síntesis en la consola.
+10. Abrir la carpeta `salida_proyecto_final` para verificar los archivos generados.
+
+No es necesario regenerar JFlex porque su especificación no fue modificada.
+
+## Pruebas verificadas
+
+### Prueba válida: presupuesto
+
+- 279 tokens.
+- 0 errores léxicos.
+- 0 errores sintácticos.
+- 33 símbolos registrados.
+- 0 errores semánticos.
+- 110 instrucciones 3AC originales.
+- 110 instrucciones 3AC optimizadas.
+- Resultado nativo: 91000.
+
+### Prueba inválida
+
+El archivo `prueba_final_errores.txt` contiene:
+- Una asignación de `string` a `int`.
+- El uso de un identificador no declarado.
+
+Resultado:
+- 2 errores semánticos.
+- Generación del ejecutable omitida.
+
+### Regresión
+
+El programa válido de la actividad 15 continúa devolviendo 21.
+
+Una prueba de la actividad 14 pasó de 57 a 48 instrucciones en esta ejecución, sin errores léxicos, sintácticos o semánticos. Esta prueba confirma que la etapa de optimización sigue activa.
 
 ## Alcance
 
-La ruta nativa implementada traduce expresiones y variables **enteras y booleanas**, asignaciones, operaciones aritméticas y lógicas, saltos, etiquetas, retornos, llamadas con argumentos, parámetros, campos y creación básica de objetos.
+El compilador analiza un subconjunto didáctico de C++, no el lenguaje completo.
 
-Se necesita un método sin parámetros llamado `principal`, `ejecutar` o `probar` como punto de entrada.
+La generación ejecutable utiliza operaciones enteras y booleanas. Las cadenas de texto se admiten como literales en las instrucciones de escritura, pero no se implementa un sistema nativo completo de variables `string`.
 
-Por seguridad y precisión, cuando el 3AC contiene instrucciones incompatibles con este backend (por ejemplo, valores decimales o cadenas), se informa del problema y no se presenta un ejecutable inválido como si fuera un éxito.
+Las instrucciones `escribir` permiten mostrar el desglose en el ejecutable.
 
-No se implementa la traducción completa de todo el estándar de C++, administración avanzada de memoria ni una arquitectura de procesador diferente a la elegida.
+Los archivos generados no sustituyen las pruebas de validación sintáctica y semántica.
 
-El ensamblador es creado por g++ a partir del C++ generado; **no se afirma que el archivo `.cpp` ni el mapa de direcciones sean por sí mismos código máquina**.
+## Entrega
+
+El reporte final reúne la descripción del programa, las fases del compilador, los resultados de ejecución, evidencias y el enlace del video explicativo.
+
+Los cambios del código fuente se publican en el repositorio GitHub del equipo.

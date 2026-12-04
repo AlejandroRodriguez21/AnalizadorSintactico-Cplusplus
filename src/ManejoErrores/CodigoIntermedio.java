@@ -273,6 +273,24 @@ public class CodigoIntermedio {
         agregarTodo(partes);
     }
 
+    /** Genera salida de texto y valores sin alterar las expresiones anteriores. */
+    public void escribir(List<ManejadorTipos.Expresion> elementos) {
+        List<String> salida = new ArrayList<>();
+        for (ManejadorTipos.Expresion e : elementos) {
+            if (e == null || "ERROR".equals(e.tipo)) return;
+            if ("string".equals(e.tipo)) {
+                if (!e.texto.startsWith("\"") || !e.texto.endsWith("\"")) return;
+                salida.add("print " + e.texto);
+            } else {
+                String valor = operando(e, salida);
+                if (valor == null) return;
+                salida.add("print " + valor);
+            }
+        }
+        salida.add("print_end");
+        agregarTodo(salida);
+    }
+
     public void abrirClase(String nombre) {
         agregar("class " + nombre);
     }

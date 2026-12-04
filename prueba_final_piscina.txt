@@ -1,0 +1,46 @@
+class PresupuestoPiscina {
+    public:
+    int calcularPresupuesto(int largo, int ancho, int profundidad,
+            int metrosPorLitro, int litrosPorCubeta,
+            int precioCubeta, int cubetasPromocion,
+            int cubetasPagadasPromo, int precioManoObra) {
+        int areaFondo = largo * ancho;
+        int areaMuros = 2 * (largo + ancho) * profundidad;
+        int areaTotal = areaFondo + areaMuros;
+        int litrosNecesarios = (areaTotal + metrosPorLitro - 1) / metrosPorLitro;
+        int cubetasNecesarias = (litrosNecesarios + litrosPorCubeta - 1) / litrosPorCubeta;
+        int promocionesCompletas = cubetasNecesarias / cubetasPromocion;
+        int cubetasSueltas = cubetasNecesarias % cubetasPromocion;
+        int cubetasPagadas = promocionesCompletas * cubetasPagadasPromo + cubetasSueltas;
+        int costoMaterial = cubetasPagadas * precioCubeta;
+        int costoManoObra = areaTotal * precioManoObra;
+        int presupuestoTotal = costoMaterial + costoManoObra;
+
+        escribir("Area del fondo (m2): ", areaFondo);
+        escribir("Area de los muros (m2): ", areaMuros);
+        escribir("Area total (m2): ", areaTotal);
+        escribir("Litros necesarios: ", litrosNecesarios);
+        escribir("Cubetas necesarias: ", cubetasNecesarias);
+        escribir("Cubetas pagadas con promocion: ", cubetasPagadas);
+        escribir("Costo del material (MXN): ", costoMaterial);
+        escribir("Costo de mano de obra (MXN): ", costoManoObra);
+        escribir("PRESUPUESTO TOTAL (MXN): ", presupuestoTotal);
+        retornar presupuestoTotal;
+    }
+
+    int principal() {
+        int largo = 30;
+        int ancho = 10;
+        int profundidad = 2;
+        int metrosPorLitro = 2;
+        int litrosPorCubeta = 20;
+        int precioCubeta = 4500;
+        int cubetasPromocion = 5;
+        int cubetasPagadasPromo = 4;
+        int precioManoObra = 100;
+        int total = calcularPresupuesto(largo, ancho, profundidad,
+                metrosPorLitro, litrosPorCubeta, precioCubeta,
+                cubetasPromocion, cubetasPagadasPromo, precioManoObra);
+        retornar total;
+    }
+}

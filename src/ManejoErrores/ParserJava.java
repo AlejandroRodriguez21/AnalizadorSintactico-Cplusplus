@@ -763,11 +763,14 @@ public class ParserJava extends java_cup.runtime.lr_parser {
 
 
     private final TablaSimbolos tabla = new TablaSimbolos();
+    private int erroresSintacticos = 0;
 
     public TablaSimbolos getTablaSimbolos() { return tabla; }
+    public int getErroresSintacticos() { return erroresSintacticos; }
 
     @Override
     public void report_error(String message, Object info) {
+        erroresSintacticos++;
         if (info instanceof java_cup.runtime.Symbol) {
             java_cup.runtime.Symbol s = (java_cup.runtime.Symbol) info;
             if (s.sym != sym.error) {
@@ -2011,7 +2014,10 @@ class CUP$ParserJava$actions {
           case 104: // escritura ::= ESCRIBIR PARENTESIS_A lista_elementos PARENTESIS_C PUNTO_COMA 
             {
               Object RESULT =null;
-
+		int elementosleft = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)).left;
+		int elementosright = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)).right;
+		java.util.List elementos = (java.util.List)((java_cup.runtime.Symbol) CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)).value;
+		 parser.getTablaSimbolos().getCodigoIntermedio().escribir(elementos); 
               CUP$ParserJava$result = parser.getSymbolFactory().newSymbol("escritura",30, ((java_cup.runtime.Symbol)CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-4)), ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()), RESULT);
             }
           return CUP$ParserJava$result;
@@ -2089,8 +2095,12 @@ class CUP$ParserJava$actions {
           /*. . . . . . . . . . . . . . . . . . . .*/
           case 109: // lista_elementos ::= expresion 
             {
-              Object RESULT =null;
-
+              java.util.List RESULT =null;
+		int eleft = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()).right;
+		ManejoErrores.ManejadorTipos.Expresion e = (ManejoErrores.ManejadorTipos.Expresion)((java_cup.runtime.Symbol) CUP$ParserJava$stack.peek()).value;
+		 java.util.List elementos = new java.util.ArrayList();
+       elementos.add(e); RESULT = elementos; 
               CUP$ParserJava$result = parser.getSymbolFactory().newSymbol("lista_elementos",32, ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()), ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()), RESULT);
             }
           return CUP$ParserJava$result;
@@ -2098,8 +2108,14 @@ class CUP$ParserJava$actions {
           /*. . . . . . . . . . . . . . . . . . . .*/
           case 110: // lista_elementos ::= lista_elementos COMA expresion 
             {
-              Object RESULT =null;
-
+              java.util.List RESULT =null;
+		int elementosleft = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)).left;
+		int elementosright = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)).right;
+		java.util.List elementos = (java.util.List)((java_cup.runtime.Symbol) CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)).value;
+		int eleft = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()).right;
+		ManejoErrores.ManejadorTipos.Expresion e = (ManejoErrores.ManejadorTipos.Expresion)((java_cup.runtime.Symbol) CUP$ParserJava$stack.peek()).value;
+		 elementos.add(e); RESULT = elementos; 
               CUP$ParserJava$result = parser.getSymbolFactory().newSymbol("lista_elementos",32, ((java_cup.runtime.Symbol)CUP$ParserJava$stack.elementAt(CUP$ParserJava$top-2)), ((java_cup.runtime.Symbol)CUP$ParserJava$stack.peek()), RESULT);
             }
           return CUP$ParserJava$result;
